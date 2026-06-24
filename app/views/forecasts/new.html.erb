@@ -1,0 +1,88 @@
+<div class="w-full max-w-md bg-gradient-to-b from-amber-500 via-rose-500 to-slate-900 rounded-3xl shadow-2xl p-6 text-white min-h-[600px] flex flex-col justify-between mx-auto">
+  
+  <div>
+    <div class="text-center my-6">
+      <h1 class="text-3xl font-extrabold tracking-tight text-emerald-400 drop-shadow-md">
+        GeeksforGeeks
+      </h1>
+      <p class="text-xl font-semibold tracking-wide text-white mt-1">
+        Weather App
+      </p>
+    </div>
+
+    <% if @result && !@result[:error] %>
+      
+      <div class="text-center space-y-2 mt-4 animate-fade-in">
+        <h2 class="text-2xl font-bold text-amber-200 drop-shadow-sm">
+          Weather in <%= @result[:resolved_address].split(',').first %>
+        </h2>
+        <p class="text-xs opacity-60">
+          <%= Time.current.strftime('%B %dth %Y, %I:%M %p') %>
+        </p>
+
+        <div class="text-6xl py-2 filter drop-shadow">☁️</div>
+
+        <div class="text-5xl font-black tracking-tight my-1">
+          <%= @result[:current_temp].round(2) %>°F
+        </div>
+        
+        <div class="text-sm tracking-wide font-medium opacity-90 capitalize mb-4">
+          <%= @result[:extended_forecast].first[:desc] %>
+        </div>
+
+        <div class="bg-black/10 rounded-2xl p-4 space-y-1 text-xs max-w-xs mx-auto text-left border border-white/5 opacity-90 shadow-inner">
+          <p class="flex justify-between"><span>Wind Speed:</span> <span class="font-bold"><%= @result[:wind_speed] %> m/s</span></p>
+          <p class="flex justify-between"><span>Humidity:</span> <span class="font-bold"><%= @result[:humidity] %>%</span></p>
+          <p class="flex justify-between"><span>Pressure:</span> <span class="font-bold"><%= @result[:pressure] %> hPa</span></p>
+          <p class="flex justify-between text-rose-300"><span>Peak High:</span> <span class="font-bold"><%= @result[:high_temp].round %>°F</span></p>
+          <p class="flex justify-between text-sky-300"><span>Base Low:</span> <span class="font-bold"><%= @result[:low_temp].round %>°F</span></p>
+        </div>
+
+        <div class="pt-6">
+          <%= link_to "🔍 Search Another Location", root_path, 
+              class: "w-full block text-center font-bold text-xs uppercase tracking-wider text-white bg-orange-500 hover:bg-orange-600 shadow-md py-3 px-4 rounded-xl transition duration-150 transform hover:scale-[1.01]" %>
+        </div>
+      </div>
+
+    <% else %>
+
+      <%= form_with url: forecasts_path, method: :post, local: true, data: { turbo: false }, class: "flex shadow-lg rounded-xl overflow-hidden mb-6 border border-white/20 bg-white" do |f| %>
+        <%= f.text_field :address, 
+            placeholder: "Enter City or Zip Code...", 
+            class: "w-full px-4 py-3 text-slate-800 focus:outline-none text-sm placeholder-slate-400 border-none ring-0 focus:ring-0" %>
+        <%= f.submit "Get Weather", 
+            class: "bg-[#ff5722] hover:bg-orange-600 px-5 py-3 font-semibold text-xs uppercase tracking-wider text-white transition-all duration-150 cursor-pointer shrink-0 border-none" %>
+      <% end %>
+
+      <% if flash[:alert] %>
+        <div class="bg-red-500/20 border border-red-500/30 text-xs rounded-xl p-3 text-center mb-4">
+          <%= flash[:alert] %>
+        </div>
+      <% end %>
+
+      <div class="text-center pt-16 space-y-4 opacity-60">
+        <div class="text-6xl animate-pulse duration-1000">🌍</div>
+        <p class="text-sm font-medium text-amber-100">Ready to look up localized target conditions.</p>
+      </div>
+
+    <% end %>
+  </div>
+
+  <div class="mt-6 text-center">
+    <% if @result && !@result[:error] %>
+      <% if @result[:from_cache] %>
+        <div class="inline-flex items-center gap-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider shadow-sm">
+          ⚡ Data pulled from 30m zip cache
+        </div>
+      <% else %>
+        <div class="inline-flex items-center gap-1 bg-white/10 text-white/70 px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider shadow-sm">
+          📡 Live API Network Sync
+        </div>
+      <% end %>
+    <% else %>
+      <div class="text-center text-[10px] uppercase tracking-widest font-bold text-white/20 pb-2">
+        Operational Dashboard Layer
+      </div>
+    <% end %>
+  </div>
+</div>

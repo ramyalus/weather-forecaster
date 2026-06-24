@@ -1,0 +1,63 @@
+<div class="w-full max-w-md bg-gradient-to-b from-amber-400 via-rose-500 to-slate-900 rounded-3xl shadow-2xl overflow-hidden p-6 text-white min-h-[640px] flex flex-col justify-between">
+  
+  <div>
+    <div class="text-center my-6">
+      <h1 class="text-3xl font-extrabold tracking-tight text-emerald-400 drop-shadow-md">
+        Rails Weather App
+      </h1>
+    </div>
+
+    <%= form_with url: forecasts_path, method: :post, local: true, class: "flex shadow-md rounded-xl overflow-hidden mb-6 border border-white/10" do |f| %>
+      <%= f.text_field :address, 
+          value: params[:address],
+          placeholder: "Enter City or Zip Code...", 
+          class: "w-full px-4 py-3 bg-white text-slate-800 focus:outline-none text-sm" %>
+      <%= f.submit "Get Weather", 
+          class: "bg-orange-500 hover:bg-orange-600 px-4 py-3 font-semibold text-sm transition cursor-pointer shrink-0" %>
+    <% end %>
+
+    <div class="text-center space-y-2 mt-4">
+      <h2 class="text-2xl font-bold text-amber-200 drop-shadow-sm">
+        Weather in <%= @result[:resolved_address].split(',').first %>
+      </h2>
+      <p class="text-xs opacity-60">
+        <%= Time.current.strftime('%B %dth %Y, %I:%M %p') %>
+      </p>
+
+      <div class="text-5xl py-4 filter drop-shadow">☁️</div>
+
+      <div class="text-5xl font-black tracking-tight my-2">
+        <%= @result[:current_temp].round(2) %>°F
+      </div>
+      
+      <div class="text-sm tracking-wide font-medium opacity-90 capitalize">
+        <%= @result[:extended_forecast].first[:desc] %>
+      </div>
+    </div>
+
+    <div class="mt-8 space-y-2 text-sm max-w-xs mx-auto text-center opacity-85">
+      <p>Wind Speed: <span class="font-semibold"><%= @result[:wind_speed] %> m/s</span></p>
+      <p>Humidity: <span class="font-semibold"><%= @result[:humidity] %>%</span></p>
+      <p>Pressure: <span class="font-semibold"><%= @result[:pressure] %> hPa</span></p>
+    </div>
+
+    <div class="mt-6 pt-4 border-t border-white/10 max-w-xs mx-auto">
+      <div class="grid grid-cols-2 gap-2 text-xs opacity-80">
+        <div>High: <span class="text-rose-300 font-bold"><%= @result[:high_temp].round %>°F</span></div>
+        <div class="text-right">Low: <span class="text-sky-300 font-bold"><%= @result[:low_temp].round %>°F</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-6 text-center">
+    <% if @result[:from_cache] %>
+      <div class="inline-flex items-center gap-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-3 py-1 rounded-full text-[11px] font-medium">
+        ⚡ Data pulled from 30m zip cache
+      </div>
+    <% else %>
+      <div class="inline-flex items-center gap-1 bg-white/10 text-white/70 px-3 py-1 rounded-full text-[11px]">
+        📡 Live API Request
+      </div>
+    <% end %>
+  </div>
+</div>
